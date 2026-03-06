@@ -1534,6 +1534,11 @@ def extract_full_dll_metadata(dll_path):
         if tname == "<Module>":
             continue
 
+        # Compiler-generated types (async state machines, closures, etc.)
+        # still need their methods in the flat list for address mapping,
+        # but should not appear as types in the output.
+        is_compiler_generated = (tname.startswith("<") or ">d__" in tname)
+
         # Flags
         td_flags = td.struct.Flags
         is_nested = td_row in nested_map
@@ -1674,6 +1679,10 @@ def extract_full_dll_metadata(dll_path):
         events_info = []
         for ename, etype in type_events.get(td_row, []):
             events_info.append({"name": ename, "type": etype})
+
+        # Skip compiler-generated types from type output
+        if is_compiler_generated:
+            continue
 
         # Build type info
         type_info = {
