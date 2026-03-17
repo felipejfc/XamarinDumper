@@ -2082,6 +2082,12 @@ IDA_TEMPLATE = r'''# IDA Python script: Rename functions from Xamarin AOT dump
 import json
 import idc
 
+try:
+    import ida_name
+    FORCE_FLAG = ida_name.SN_FORCE
+except ImportError:
+    FORCE_FLAG = getattr(idc, "SN_FORCE", 0)
+
 DUMP_PATH = "{json_path}"  # <-- adjust if needed
 
 with open(DUMP_PATH) as f:
@@ -2098,7 +2104,7 @@ for entry in dump["methods"]:
     safe_name = full_name.replace("<", "_").replace(">", "_").replace("`", "_")
     safe_name = safe_name.replace("|", "_").replace(" ", "_")
 
-    if idc.set_name(addr, safe_name, idc.SN_FORCE):
+    if idc.set_name(addr, safe_name, FORCE_FLAG):
         idc.set_func_cmt(addr, full_name + " [" + entry["assembly"] + "]", 1)
         renamed += 1
     else:
